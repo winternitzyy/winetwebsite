@@ -9,7 +9,7 @@ $Link    = 'https://activiteens-my.sharepoint.com/:f:/g/personal/it_beismalka_co
 $Files   = [ordered]@{
     'BootRepair.ps1' = '33962e3f65bfe9268ca57e872b13c9ab176d53812fec7fb3e8f6fb106fa1abbc'
     'BootRepairAI.ps1' = '1676fac138a271d03a40e66f8fc2557c7ced8088db5d064490dfd36ed9128961'
-    'BootRepairKB.ps1' = '8fa7586422ddb9e685b42b7c408f9e96042c51c70a097df07f93a40001288c9e'
+    'BootRepairKB.ps1' = 'a5d08137d0bef2d95405018cba7df2146d8775248ab9a20520c5bfba6ac162e7'
 }
 $Url = 'https://win-net.co.uk/fix.txt'
 
