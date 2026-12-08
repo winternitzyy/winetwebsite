@@ -4,11 +4,11 @@
 # into a temporary folder, checks every file against the fingerprints below, runs it and deletes it again.
 & {
 $ErrorActionPreference = 'Stop'
-$Release = '1.5.1'
+$Release = '1.5.2'
 $Link    = 'https://activiteens-my.sharepoint.com/:f:/g/personal/it_beismalka_com/IgBUSZ6FtuuJTLw-0wVcHYAwAfWb4VTwWT7zimdhzA8a8pI'
 $Files   = [ordered]@{
-    'BootRepair.ps1' = '11373d580aed704a36598676636cc1bc2af97398d4a77c9620e5287124913012'
-    'BootRepairAI.ps1' = '0a27a992997cfb3746cc9ca57692d4a97773f72d4117cc52baffc8edf188ed50'
+    'BootRepair.ps1' = '7389d88ef0e76b178f0a11d5e1f0616aa6000a45d3ebb98c8896a99582534ac7'
+    'BootRepairAI.ps1' = '18c3e8a7f6062ca9ef02b87d0b792bc5f44daa0cfecb36f9733956bb5d101a33'
     'BootRepairKB.ps1' = '3d94755c8ae4dc8b6a5d22ea435c3973429da0195c193ce2d315d897c4803663'
 }
 $Url = 'https://win-net.co.uk/fix.txt'
@@ -100,12 +100,12 @@ try {
 
     # Key and folder link stay in this window's memory only; nothing secret is written to disk
     $env:ANTHROPIC_API_KEY = $key
-    $env:WINREPAIR_SHARE_LINK = $Link; $env:WINREPAIR_SHARE_PASS = $password; $env:WINREPAIR_ONLINE = '1'
+    $env:WINREPAIR_SHARE_LINK = $Link; $env:WINREPAIR_SHARE_PASS = $password; $env:WINREPAIR_ONLINE = '1'; $env:BR_NO_STICK_SWITCH = '1'
     & (Join-Path $dir 'BootRepair.ps1') -Live
 } catch {
     Write-Host "  $($_.Exception.Message)" -ForegroundColor Red
 } finally {
-    Remove-Item Env:\ANTHROPIC_API_KEY, Env:\WINREPAIR_SHARE_LINK, Env:\WINREPAIR_SHARE_PASS, Env:\WINREPAIR_ONLINE -ErrorAction SilentlyContinue
+    Remove-Item Env:\ANTHROPIC_API_KEY, Env:\WINREPAIR_SHARE_LINK, Env:\WINREPAIR_SHARE_PASS, Env:\WINREPAIR_ONLINE, Env:\BR_NO_STICK_SWITCH -ErrorAction SilentlyContinue
     $key = $null; $password = $null
     Set-Location $env:TEMP
     Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue
