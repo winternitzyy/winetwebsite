@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 $Release = '1.5.1'
 $Link    = 'https://activiteens-my.sharepoint.com/:f:/g/personal/it_beismalka_com/IgBUSZ6FtuuJTLw-0wVcHYAwAfWb4VTwWT7zimdhzA8a8pI'
 $Files   = [ordered]@{
-    'BootRepair.ps1' = '5afaea57d35c332c885ba0a72cb7c8ca78c31edebc9b817d23b27e3e96cb047b'
+    'BootRepair.ps1' = '11373d580aed704a36598676636cc1bc2af97398d4a77c9620e5287124913012'
     'BootRepairAI.ps1' = '0a27a992997cfb3746cc9ca57692d4a97773f72d4117cc52baffc8edf188ed50'
     'BootRepairKB.ps1' = '3d94755c8ae4dc8b6a5d22ea435c3973429da0195c193ce2d315d897c4803663'
 }
