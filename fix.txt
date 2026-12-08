@@ -17,6 +17,17 @@ Write-Host ''
 Write-Host "  WIN REPAIR  v$Release  -  online start" -ForegroundColor Cyan
 Write-Host ''
 
+# Remote tools' command boxes (e.g. ScreenConnect "Commands") run PowerShell hidden and non-interactive:
+# nothing can be asked there, and Advanced Repair is a conversation, so explain instead of failing
+$nonInteractive = (-not [Environment]::UserInteractive) -or ([Environment]::GetCommandLineArgs() -match '^(?i)-noni')
+if ($nonInteractive) {
+    Write-Output '  Win Repair needs an interactive PowerShell window - this one cannot ask questions.'
+    Write-Output '  ScreenConnect: switch to Backstage, open PowerShell there and run:'
+    Write-Output "      irm $Url | iex"
+    Write-Output '  (or open PowerShell as administrator on the remote screen and run the same line).'
+    return
+}
+
 # Administrator rights are needed for the repairs
 $id = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not $id.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
@@ -25,6 +36,7 @@ if (-not $id.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     return
 }
 try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force } catch { }
+
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch { }
 
 $cookies = New-Object Net.CookieContainer
