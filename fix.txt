@@ -4,12 +4,12 @@
 # into a temporary folder, checks every file against the fingerprints below, runs it and deletes it again.
 & {
 $ErrorActionPreference = 'Stop'
-$Release = '1.5.2'
+$Release = '1.5.3'
 $Link    = 'https://activiteens-my.sharepoint.com/:f:/g/personal/it_beismalka_com/IgBUSZ6FtuuJTLw-0wVcHYAwAfWb4VTwWT7zimdhzA8a8pI'
 $Files   = [ordered]@{
-    'BootRepair.ps1' = '7389d88ef0e76b178f0a11d5e1f0616aa6000a45d3ebb98c8896a99582534ac7'
-    'BootRepairAI.ps1' = '18c3e8a7f6062ca9ef02b87d0b792bc5f44daa0cfecb36f9733956bb5d101a33'
-    'BootRepairKB.ps1' = '3d94755c8ae4dc8b6a5d22ea435c3973429da0195c193ce2d315d897c4803663'
+    'BootRepair.ps1' = '06db4fa3277428108d5188fc53300f2fdfa055553ef3df7e8dbbb177e738dcdc'
+    'BootRepairAI.ps1' = '6e68d442ae7064e17ff087dcb84cf49aa6008e9996433b4818fe4a5ebe735746'
+    'BootRepairKB.ps1' = '257aa6f118ffa5da0e774178818a529de9481e46e6318668268b97b071edb6ab'
 }
 $Url = 'https://win-net.co.uk/fix.txt'
 
@@ -100,13 +100,15 @@ try {
 
     # Key and folder link stay in this window's memory only; nothing secret is written to disk
     $env:ANTHROPIC_API_KEY = $key
-    $env:WINREPAIR_SHARE_LINK = $Link; $env:WINREPAIR_SHARE_PASS = $password; $env:WINREPAIR_ONLINE = '1'; $env:BR_NO_STICK_SWITCH = '1'
+    # Hand the key and password over once; the tool moves them into its own memory and clears these at start-up.
+    # This window's copies are wiped before the tool runs, so nothing it runs can read them from here.
+    $env:WINREPAIR_SHARE_LINK = $Link; $env:WINREPAIR_SHARE_PASS = $password; $env:WINREPAIR_ONLINE = '1'; $env:BR_NO_STICK_SWITCH = '1'; $env:WINREPAIR_URL = $Url
+    Remove-Variable -Name key, password, sec, fields, body, form, cookies, r -ErrorAction SilentlyContinue
     & (Join-Path $dir 'BootRepair.ps1') -Live
 } catch {
     Write-Host "  $($_.Exception.Message)" -ForegroundColor Red
 } finally {
-    Remove-Item Env:\ANTHROPIC_API_KEY, Env:\WINREPAIR_SHARE_LINK, Env:\WINREPAIR_SHARE_PASS, Env:\WINREPAIR_ONLINE, Env:\BR_NO_STICK_SWITCH -ErrorAction SilentlyContinue
-    $key = $null; $password = $null
+    Remove-Item Env:\ANTHROPIC_API_KEY, Env:\WINREPAIR_SHARE_LINK, Env:\WINREPAIR_SHARE_PASS, Env:\WINREPAIR_ONLINE, Env:\BR_NO_STICK_SWITCH, Env:\WINREPAIR_URL -ErrorAction SilentlyContinue
     Set-Location $env:TEMP
     Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue
     Write-Host '  Win Repair files removed from this PC.' -ForegroundColor DarkGray
