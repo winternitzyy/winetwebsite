@@ -1,0 +1,114 @@
+# Win Repair - online start for a running Windows PC (no USB stick needed).
+# In an admin PowerShell:   irm https://win-net.co.uk/fix.txt | iex
+# This file holds no secrets: it asks for the password of the shared folder, downloads the tool from there
+# into a temporary folder, checks every file against the fingerprints below, runs it and deletes it again.
+& {
+$ErrorActionPreference = 'Stop'
+$Release = '1.5.1'
+$Link    = 'https://activiteens-my.sharepoint.com/:f:/g/personal/it_beismalka_com/IgBUSZ6FtuuJTLw-0wVcHYAwAfWb4VTwWT7zimdhzA8a8pI'
+$Files   = [ordered]@{
+    'BootRepair.ps1' = '5afaea57d35c332c885ba0a72cb7c8ca78c31edebc9b817d23b27e3e96cb047b'
+    'BootRepairAI.ps1' = '0a27a992997cfb3746cc9ca57692d4a97773f72d4117cc52baffc8edf188ed50'
+    'BootRepairKB.ps1' = '3d94755c8ae4dc8b6a5d22ea435c3973429da0195c193ce2d315d897c4803663'
+}
+$Url = 'https://win-net.co.uk/fix.txt'
+
+Write-Host ''
+Write-Host "  WIN REPAIR  v$Release  -  online start" -ForegroundColor Cyan
+Write-Host ''
+
+# Administrator rights are needed for the repairs
+$id = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
+if (-not $id.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    Write-Host '  Opening an administrator window (accept the prompt)...' -ForegroundColor Yellow
+    Start-Process powershell.exe -Verb RunAs -ArgumentList "-NoProfile -ExecutionPolicy Bypass -NoExit -Command `"irm $Url | iex`""
+    return
+}
+try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force } catch { }
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch { }
+
+$cookies = New-Object Net.CookieContainer
+function Invoke-Http([string]$Url, [string]$Method = 'GET', [byte[]]$Body, [string]$ContentType, [hashtable]$Headers = @{}) {
+    $req = [Net.HttpWebRequest]::Create($Url)
+    $req.Method = $Method; $req.CookieContainer = $cookies; $req.AllowAutoRedirect = $true
+    $req.UserAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36 WinRepair'
+    $req.Accept = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'; $req.Timeout = 120000
+    foreach ($k in $Headers.Keys) { if ($k -eq 'Accept') { $req.Accept = $Headers[$k] } elseif ($k -eq 'Referer') { $req.Referer = $Headers[$k] } else { $req.Headers[$k] = $Headers[$k] } }
+    if ($Body) { $req.ContentType = $ContentType; $req.ContentLength = $Body.Length; $s = $req.GetRequestStream(); $s.Write($Body, 0, $Body.Length); $s.Close() }
+    elseif ($Method -ne 'GET') { $req.ContentLength = 0 }
+    try { $resp = $req.GetResponse() } catch [Net.WebException] { $resp = $_.Exception.Response; if (-not $resp) { throw "Network error: $($_.Exception.Message)" } }
+    $ms = New-Object IO.MemoryStream; $rs = $resp.GetResponseStream(); $rs.CopyTo($ms); $rs.Close()
+    $r = @{ Status = [int]$resp.StatusCode; Url = $resp.ResponseUri.AbsoluteUri; Bytes = $ms.ToArray() }; $resp.Close()
+    $r.Text = [Text.Encoding]::UTF8.GetString($r.Bytes); $r
+}
+function Get-Attr([string]$Tag, [string]$Name) {
+    if ($Tag -match ('(?is)\s' + $Name + '\s*=\s*(?:"([^"]*)"|''([^'']*)''|([^\s>]+))')) { return [Net.WebUtility]::HtmlDecode("$($Matches[1])$($Matches[2])$($Matches[3])") }
+    $null
+}
+function Test-PasswordPage([string]$Html) { $Html -match '(?is)<input\b[^>]*type\s*=\s*["'']?password' }
+
+# Open the shared folder with its password
+$web = $null; $folder = $null; $password = $null
+for ($try = 1; $try -le 3 -and -not $folder; $try++) {
+    $sec = Read-Host '  Password' -AsSecureString
+    $password = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
+    if (-not $password) { Write-Host '  Cancelled.'; return }
+    $cookies = New-Object Net.CookieContainer
+    $r = Invoke-Http $Link
+    if (Test-PasswordPage $r.Text) {
+        $form = $r.Text
+        foreach ($m in [regex]::Matches($r.Text, '(?is)<form\b.*?</form>')) { if (Test-PasswordPage $m.Value) { $form = $m.Value; break } }
+        $action = Get-Attr ([regex]::Match($form, '(?is)<form\b[^>]*>').Value) 'action'
+        $post = if ($action) { (New-Object Uri([Uri]$r.Url, $action)).AbsoluteUri } else { $r.Url }
+        $fields = New-Object System.Collections.Specialized.OrderedDictionary; $submitted = $false
+        foreach ($m in [regex]::Matches($form, '(?is)<input\b[^>]*>')) {
+            $name = Get-Attr $m.Value 'name'; if (-not $name) { continue }
+            switch ("$(Get-Attr $m.Value 'type')".ToLower()) {
+                'password' { $fields[$name] = $password }
+                'submit'   { if (-not $submitted) { $fields[$name] = "$(Get-Attr $m.Value 'value')"; $submitted = $true } }
+                'checkbox' { } 'button' { }
+                default    { $fields[$name] = "$(Get-Attr $m.Value 'value')" }
+            }
+        }
+        $body = (@($fields.Keys | ForEach-Object { [Uri]::EscapeDataString($_) + '=' + [Uri]::EscapeDataString([string]$fields[$_]) }) -join '&')
+        $r = Invoke-Http $post -Method POST -Body ([Text.Encoding]::UTF8.GetBytes($body)) -ContentType 'application/x-www-form-urlencoded' -Headers @{ Referer = $r.Url }
+        if (Test-PasswordPage $r.Text) { Write-Host '  Wrong password.' -ForegroundColor Red; continue }
+    }
+    if ($r.Status -ge 400) { throw "The shared folder returned HTTP $($r.Status)." }
+    if ($r.Text -match '"webAbsoluteUrl"\s*:\s*"([^"]+)"') { $web = ($Matches[1] -replace '\\u002f', '/' -replace '\\/', '/').TrimEnd('/') }
+    if (([Uri]$r.Url).Query -match '[?&]id=([^&]+)') { $folder = [Uri]::UnescapeDataString($Matches[1]).TrimEnd('/') }
+}
+if (-not $folder -or -not $web) { Write-Host '  Could not open the shared folder.' -ForegroundColor Red; return }
+
+# Download the tool and check every file against its fingerprint
+$dir = Join-Path $env:TEMP ('WinRepair_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+New-Item -ItemType Directory -Path $dir -Force | Out-Null
+$key = $null
+try {
+    $sha = [Security.Cryptography.SHA256]::Create()
+    foreach ($name in @($Files.Keys) + 'claude-key.txt') {
+        $p = "'" + [Uri]::EscapeDataString("$folder/Tool/$name".Replace("'", "''")) + "'"
+        $r = Invoke-Http "$web/_api/web/GetFileByServerRelativePath(decodedurl=@f)/`$value?@f=$p" -Headers @{ Accept = '*/*' }
+        if ($name -eq 'claude-key.txt' -and $r.Status -eq 404) { Write-Host '  No API key in the shared folder - you will be asked for it.' -ForegroundColor Yellow; continue }
+        if ($r.Status -ne 200) { throw "Download of $name failed (HTTP $($r.Status))." }
+        if ($name -eq 'claude-key.txt') { $key = ([Text.Encoding]::UTF8.GetString($r.Bytes) -split "`r?`n")[0].Trim([char]0xFEFF, ' ', "`t"); continue }
+        $h = -join ($sha.ComputeHash($r.Bytes) | ForEach-Object { $_.ToString('x2') })
+        if ($h -ne $Files[$name]) { throw "$name does not match this release (it was changed in the shared folder). Nothing was run." }
+        [IO.File]::WriteAllBytes((Join-Path $dir $name), $r.Bytes)
+    }
+    Write-Host '  Tool downloaded and verified.' -ForegroundColor Green
+
+    # Key and folder link stay in this window's memory only; nothing secret is written to disk
+    $env:ANTHROPIC_API_KEY = $key
+    $env:WINREPAIR_SHARE_LINK = $Link; $env:WINREPAIR_SHARE_PASS = $password; $env:WINREPAIR_ONLINE = '1'
+    & (Join-Path $dir 'BootRepair.ps1') -Live
+} catch {
+    Write-Host "  $($_.Exception.Message)" -ForegroundColor Red
+} finally {
+    Remove-Item Env:\ANTHROPIC_API_KEY, Env:\WINREPAIR_SHARE_LINK, Env:\WINREPAIR_SHARE_PASS, Env:\WINREPAIR_ONLINE -ErrorAction SilentlyContinue
+    $key = $null; $password = $null
+    Set-Location $env:TEMP
+    Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue
+    Write-Host '  Win Repair files removed from this PC.' -ForegroundColor DarkGray
+}
+}
