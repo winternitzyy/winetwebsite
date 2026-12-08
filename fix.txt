@@ -7,9 +7,9 @@ $ErrorActionPreference = 'Stop'
 $Release = '1.5.9'
 $Link    = 'https://activiteens-my.sharepoint.com/:f:/g/personal/it_beismalka_com/IgBUSZ6FtuuJTLw-0wVcHYAwAfWb4VTwWT7zimdhzA8a8pI'
 $Files   = [ordered]@{
-    'BootRepair.ps1' = '33962e3f65bfe9268ca57e872b13c9ab176d53812fec7fb3e8f6fb106fa1abbc'
+    'BootRepair.ps1' = '14d4e503b48291cc299a8fef0f3274b0a04a27e19ebe4ab22c17c1c733df3412'
     'BootRepairAI.ps1' = '1676fac138a271d03a40e66f8fc2557c7ced8088db5d064490dfd36ed9128961'
-    'BootRepairKB.ps1' = 'a5d08137d0bef2d95405018cba7df2146d8775248ab9a20520c5bfba6ac162e7'
+    'BootRepairKB.ps1' = '3845981df240a9d21b00f919080d8122f3eb893f07c1852098eee4711617c273'
 }
 $Url = 'https://win-net.co.uk/fix.txt'
 
