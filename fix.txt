@@ -4,10 +4,10 @@
 # into a temporary folder, checks every file against the fingerprints below, runs it and deletes it again.
 & {
 $ErrorActionPreference = 'Stop'
-$Release = '1.5.10'
+$Release = '1.5.11'
 $Link    = 'https://activiteens-my.sharepoint.com/:f:/g/personal/it_beismalka_com/IgBUSZ6FtuuJTLw-0wVcHYAwAfWb4VTwWT7zimdhzA8a8pI'
 $Files   = [ordered]@{
-    'BootRepair.ps1' = 'f59e98c8917bcdd46b1ac8a5e01a8fe0e11d2277fe6bf6f3c6818de7f4c82fe9'
+    'BootRepair.ps1' = '9c90e0db365462f0d8c3003936b8b4759e1265aec8c6705e01fbd24b7325f648'
     'BootRepairAI.ps1' = '5a9bd034ca07fddd515e5e886f1a12b857185a82a08f9f87159e9340f44cf753'
     'BootRepairKB.ps1' = 'd5c6287a8048b0c4042be6bb60fe0592603b0b0109e97a126d2fbe7160296536'
 }
