@@ -1,0 +1,66 @@
+---
+layout: base
+title: Remote help
+permalink: /help/
+seo_title: Remote help | Winet
+summary: Get remote help from Winet with the one-time code we gave you.
+noindex: true
+---
+<section class="section service-hero">
+  <div class="wrap">
+    <p class="eyebrow">Remote help</p>
+    <h1>Let's get your computer fixed</h1>
+    <p class="lead">You need the 8-digit code we gave you. Open this page on the Windows computer that needs help.</p>
+    <p id="wrong-device" hidden style="max-width:40em;padding:14px 18px;border-left:4px solid var(--orange);background:var(--tint);border-radius:8px"><strong>This doesn't look like a Windows computer.</strong> On the computer that needs help, open <strong>win-net.co.uk/help</strong></p>
+    <div class="hero-actions">
+      <a class="btn" href="/WinRepair-Start.cmd" download>Start</a>
+      <a class="btn btn-ghost" href="tel:+447838048852">Call 07838 048852</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tint service-body">
+  <div class="wrap service-grid">
+    <div class="service-copy">
+      <h2>What to do</h2>
+      <ol>
+        <li>Click <strong>Start</strong> above. A small file called <strong>WinRepair-Start</strong> downloads.</li>
+        <li>Open the file. Windows warns that it doesn't know the publisher: click <strong>Run</strong>. If it says <em>"Windows protected your PC"</em>, click <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+        <li>Click <strong>Yes</strong> when Windows asks to allow <strong>Windows PowerShell</strong>. A new window opens.</li>
+        <li>Type your <strong>8-digit code</strong> and press Enter.</li>
+        <li>Press <strong>Y</strong> to let us look and make repairs, or <strong>L</strong> to let us only look. Then press Enter.</li>
+      </ol>
+      <p>Leave the window open while we work. You can see every step in it.</p>
+
+      <h2>If the file won't download or open</h2>
+      <p>Press the <strong>Windows key</strong> and <strong>R</strong> together, paste this line and press Enter:</p>
+      <p><code id="line" style="display:block;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere">powershell -c "irm https://win-net.co.uk/help.txt | iex"</code></p>
+      <p><button class="btn btn-small btn-ghost" id="copy" type="button">Copy the line</button></p>
+    </div>
+    <aside class="service-aside">
+      <div class="pc pc-cons">
+        <h3>Stay safe</h3>
+        <ul>
+          <li>Only use this page if you contacted us and we have just given you a code</li>
+          <li>We never call out of the blue to ask for access</li>
+          <li>We never ask for your passwords or bank details</li>
+        </ul>
+      </div>
+      <div class="pc">
+        <h3>You stay in control</h3>
+        <ul>
+          <li>Nobody can connect until you allow it</li>
+          <li>Press <strong>Q</strong> at any time to end it</li>
+          <li>The code works once, and the tool removes itself at the end</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>
+<script>
+  if (!/Windows NT/.test(navigator.userAgent)) document.getElementById('wrong-device').hidden = false;
+  document.getElementById('copy').addEventListener('click', function () {
+    var b = this;
+    navigator.clipboard.writeText(document.getElementById('line').textContent).then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Select the line and press Ctrl+C'; });
+  });
+</script>
