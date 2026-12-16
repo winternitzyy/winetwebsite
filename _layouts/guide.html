@@ -1,0 +1,95 @@
+---
+layout: base
+---
+<article class="section guide-page">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ '/products/' | relative_url }}">Recommended</a> <span aria-hidden="true">/</span> <span>Guides</span></nav>
+    <p class="eyebrow">{{ page.eyebrow | default: 'Guide' }}</p>
+    <h1>{{ page.heading | default: page.title }}</h1>
+    <p class="lead">{{ page.summary }}</p>
+    <p class="disclosure">Product links go to Amazon. As an Amazon Associate, Winet earns from qualifying purchases, at no extra cost to you.</p>
+
+    {% if page.kit %}
+    <section class="guide-kit">
+      <h2>{{ page.kit_heading | default: 'The kit' }}</h2>
+      <div class="product-cards">
+        {% for item in page.kit %}
+        {%- assign p = site.products | where_exp: "d", "d.url contains item.product" | first -%}
+        {%- if p -%}
+        {%- capture amazon_link -%}{% include amazon-url.html product=p %}{%- endcapture -%}
+        <article class="product-card">
+          <div class="pcard-body">
+            <p class="eyebrow">{{ item.role }}</p>
+            <h3><a href="{{ p.url | relative_url }}">{{ p.title }}</a></h3>
+            <p>{{ item.why | default: p.summary }}</p>
+            <div class="pcard-actions">
+              <a class="btn btn-small btn-ghost" href="{{ p.url | relative_url }}">Our review</a>
+              <a class="btn btn-small btn-buy" href="{{ amazon_link }}" target="_blank" rel="sponsored nofollow noopener">View on Amazon</a>
+            </div>
+          </div>
+        </article>
+        {%- endif -%}
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <div class="guide-body service-copy">{{ content }}</div>
+
+    {% if page.faq %}
+    <section class="product-faq">
+      <h2>Questions people ask</h2>
+      {% for item in page.faq %}
+      <details>
+        <summary>{{ item.q }}</summary>
+        <p>{{ item.a }}</p>
+      </details>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    <aside class="setup-cta">
+      <div>
+        <h2>{{ page.cta_heading | default: 'Want us to set it up?' }}</h2>
+        <p>{{ page.cta_text | default: 'We can supply, install and configure all of this for your office or school, and check it keeps working.' }}</p>
+      </div>
+      <a class="btn" href="{{ '/#contact' | relative_url }}">Ask Winet</a>
+    </aside>
+  </div>
+</article>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": {{ page.heading | default: page.title | jsonify }},
+  "description": {{ page.summary | jsonify }},
+  "url": {{ page.url | absolute_url | jsonify }},
+  "datePublished": {{ page.date | default: site.time | date_to_xmlschema | jsonify }},
+  "dateModified": {{ site.time | date_to_xmlschema | jsonify }},
+  "author": { "@type": "Organization", "name": "Winet", "url": {{ '/' | absolute_url | jsonify }} },
+  "publisher": { "@type": "Organization", "name": "Winet", "logo": { "@type": "ImageObject", "url": {{ '/assets/winet-logo.png' | absolute_url | jsonify }} } }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Recommended", "item": {{ '/products/' | absolute_url | jsonify }} },
+    { "@type": "ListItem", "position": 2, "name": {{ page.title | jsonify }}, "item": {{ page.url | absolute_url | jsonify }} }
+  ]
+}
+</script>
+{% if page.faq %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {% for item in page.faq %}{ "@type": "Question", "name": {{ item.q | jsonify }}, "acceptedAnswer": { "@type": "Answer", "text": {{ item.a | jsonify }} } }{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  ]
+}
+</script>
+{% endif %}

@@ -8,6 +8,10 @@ layout: null
   <url><loc>{{ '/products/' | absolute_url }}</loc><lastmod>{{ site.time | date_to_xmlschema }}</lastmod></url>
   {%- endif %}
   {%- assign service_pages = site.pages | where: "layout", "service" %}
+  {%- assign guide_pages = site.pages | where: "layout", "guide" %}
+  {%- for p in guide_pages %}
+  <url><loc>{{ p.url | absolute_url }}</loc><lastmod>{{ site.time | date_to_xmlschema }}</lastmod></url>
+  {%- endfor %}
   {%- for p in service_pages %}
   <url><loc>{{ p.url | absolute_url }}</loc><lastmod>{{ site.time | date_to_xmlschema }}</lastmod></url>
   {%- endfor %}

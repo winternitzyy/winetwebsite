@@ -16,6 +16,18 @@ description: IT equipment and software Winet recommends to schools and businesse
   </div>
 </section>
 
+{%- assign guides = site.pages | where: "layout", "guide" -%}
+{% if guides.size > 0 %}
+<section class="section products-guides">
+  <div class="wrap">
+    <h2>Guides</h2>
+    <ul class="guide-links">
+      {% for g in guides %}<li><a href="{{ g.url | relative_url }}">{{ g.heading | default: g.title }}</a><span>{{ g.summary | truncate: 140 }}</span></li>{% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
 <section class="section products-list">
   <div class="wrap">
     {% if items.size > 0 %}
