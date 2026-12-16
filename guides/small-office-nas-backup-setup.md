@@ -11,10 +11,10 @@ kit_heading: The kit, at a glance
 kit:
   - product: synology-ds925-plus-4-bay-nas
     role: 1. The NAS
-    why: Central storage and automatic backups for the whole office. Four bays, dual 2.5GbE. The listing says it takes Synology-branded drives only.
+    why: Central storage and automatic backups for the whole office. Four bays, dual 2.5GbE, and room to grow.
   - product: wd-red-plus-6tb-nas-hard-drive
-    role: 2. The drives (for other NAS units)
-    why: Reliable 24/7 NAS drives for NAS units that support them. Check your NAS's compatibility list first; for the DS925+, use Synology drives.
+    role: 2. The drives
+    why: Reliable 24/7 NAS drives, ideal for the DS925+ on DSM 7.3 or later. Buy at least two matching drives.
   - product: apc-back-ups-950va-bx950mi
     role: 3. The UPS
     why: Keeps the NAS, router and switch running through power cuts, with surge protection and voltage regulation.
@@ -27,7 +27,7 @@ faq:
   - q: Do I need a UPS for a NAS?
     a: We strongly recommend one. A sudden power cut can corrupt data or damage drives in a NAS. A UPS keeps it running through short cuts and gives it time to shut down safely.
   - q: Can I use WD Red Plus drives in the Synology DS925+?
-    a: The Amazon listing for the DS925+ states it's only compatible with Synology-branded drives, so for the DS925+ we'd budget for Synology drives. WD Red Plus is an excellent choice for NAS units that support it; always check the NAS maker's compatibility list.
+    a: Yes, on DSM 7.3 or later. Synology's DSM 7.3 update (October 2025) lets its 2025 Plus models, including the DS925+, use third-party drives such as WD Red Plus. The Amazon listing still says Synology-branded drives only, but that predates the update. Make sure the NAS is on DSM 7.3 or later before you set up the drives.
   - q: How many drives should I buy?
     a: At least two of the same size, so the NAS keeps a mirrored copy and survives a drive failing. With four drives you get more space and can still survive one failure.
   - q: Is a NAS enough on its own?
@@ -40,7 +40,7 @@ Most small offices start with files scattered across laptops, an old shared PC a
 
 ## Why the drives matter
 
-A NAS runs all day, every day, so it needs drives built for that. Before you buy drives, check your NAS maker's compatibility list. Some newer units, including the Synology DS925+, are listed as compatible only with their own-brand drives. For NAS units that support third-party drives, WD Red Plus is a reliable choice. Buy at least two matching drives so the NAS can keep your data safe if one fails.
+A NAS runs all day, every day, so it needs drives built for that. WD Red Plus drives are designed for exactly this, and since Synology's DSM 7.3 update the DS925+ accepts them, so you don't need pricier Synology-branded drives. (The Amazon listing still says "Synology drives only", but that predates DSM 7.3.) Buy at least two matching drives so the NAS can keep your data safe if one fails.
 
 ## Don't skip the UPS
 
@@ -53,7 +53,8 @@ Office UPS units have IEC sockets, not UK sockets. Plug the NAS straight into on
 ## How we'd set it up
 
 1. Put the NAS, router and network switch near each other, ideally in a cool, ventilated spot.
-2. Plug the NAS into the UPS, and the router and switch into the 4-gang lead on the UPS.
-3. Connect the UPS's USB cable to the NAS if supported, so it shuts down safely during a long power cut.
-4. Set up a shared folder for each team and automatic backups for every computer.
-5. Add an off-site or cloud copy of the NAS, so a fire, flood or theft can't take everything.
+2. Make sure the NAS is running DSM 7.3 or later before creating the storage pool on the WD Red Plus drives.
+3. Plug the NAS into the UPS, and the router and switch into the 4-gang lead on the UPS.
+4. Connect the UPS's USB cable to the NAS if supported, so it shuts down safely during a long power cut.
+5. Set up a shared folder for each team and automatic backups for every computer.
+6. Add an off-site or cloud copy of the NAS, so a fire, flood or theft can't take everything.
