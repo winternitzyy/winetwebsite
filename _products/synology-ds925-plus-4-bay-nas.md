@@ -6,6 +6,8 @@ brand: Synology
 summary: A fast, dependable 4-bay Synology NAS for small offices and schools. Central file storage, automatic backups and file sharing in one box, with dual 2.5GbE networking.
 best_for: Small offices and schools that want their files in one safe place, backed up automatically, instead of spread across laptops and USB drives.
 asin: B0F43SZHWV
+# Goes straight to the seller's offer Winet chose (smid), rather than whoever holds the Buy Box
+amazon_url: https://www.amazon.co.uk/dp/B0F43SZHWV?smid=A3P5ROKL5A1OLE&psc=1
 pros:
   - Four drive bays, expandable to nine with a Synology expansion unit
   - Dual 2.5GbE network ports for fast access from several computers at once
