@@ -521,3 +521,22 @@ p { margin: 0 0 1em; }
   .service-offers .card { display: block; }
   .service-offers .card h3 { font-size: 1.1rem; margin-bottom: .3em; }
 }
+
+/* ---------- Guides (/guides/...) ---------- */
+.guide-page { padding-top: clamp(32px, 5vw, 56px); }
+.guide-page h1 { max-width: 24ch; text-wrap: balance; }
+.guide-page .lead { max-width: 42em; }
+.guide-kit { margin-top: 40px; }
+.guide-kit h3 { font-size: 1.15rem; margin: 0; }
+.guide-kit h3 a { color: var(--ink); text-decoration: none; }
+.guide-kit h3 a:hover { color: var(--orange); }
+.guide-body { max-width: 760px; margin-top: 48px; }
+.guide-body ol { padding-left: 1.2em; display: grid; gap: 6px; }
+.products-guides { padding-block: 8px 0; }
+.guide-links { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.guide-links li { display: grid; gap: 4px; padding: 18px 22px; background: var(--tint); border-left: 5px solid var(--orange); border-radius: 12px; }
+.guide-links a { font-family: var(--head); font-weight: 700; color: var(--ink); text-decoration: none; font-size: 1.1rem; }
+.guide-links a:hover { color: var(--orange); }
+.guide-links span { color: var(--muted); font-size: .95rem; }
+.guide-kit .product-cards { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 760px) { .guide-kit .product-cards { grid-template-columns: 1fr; } }
