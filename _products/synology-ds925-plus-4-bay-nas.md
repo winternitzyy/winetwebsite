@@ -13,14 +13,14 @@ pros:
   - Up to 522/565 MB/s sequential read/write, per the listing
   - Synology's software covers backup, file sharing, collaboration and camera recording
 cons:
-  - The listing says it's only compatible with Synology-branded drives, so budget for Synology drives
+  - Needs DSM 7.3 or later to use third-party drives such as WD Red Plus; earlier versions accepted Synology-branded drives only
   - It's a significant investment, and the drives are bought separately
   - A NAS is one copy of your data; you still need an off-site or cloud backup too
 faq:
   - q: What is a Synology NAS?
     a: A NAS (network-attached storage) is a small box full of hard drives that sits on your office network. Everyone can save and share files on it, and it can back up your computers automatically. Synology is one of the best-known NAS makers, known for easy-to-use software.
-  - q: Which drives work in the DS925+?
-    a: The Amazon listing states it's only compatible with Synology-branded drives. Check Synology's compatibility list for the DS925+ before you buy drives, and budget for Synology drives.
+  - q: Can I use WD Red Plus or other third-party drives in the DS925+?
+    a: Yes, on DSM 7.3 or later. Synology's DSM 7.3 update (October 2025) lets its 2025 Plus models, including the DS925+, install and create storage pools on third-party drives such as WD Red Plus. Earlier DSM versions only accepted Synology-branded drives, which is why the Amazon listing still says so. Make sure the NAS is running DSM 7.3 or later before you set up the drives.
   - q: Does the DS925+ come with drives?
     a: No. It's sold as an empty 4-bay unit; you add the drives separately.
   - q: Is a NAS enough as a backup?
@@ -33,4 +33,4 @@ If your office files live on individual laptops, a shared USB drive or an ageing
 
 The DS925+ is a four-bay unit with dual 2.5GbE network ports, so several people can open large files at once without waiting, and M.2 NVMe slots let you add SSD caching to speed up busy shares and backups. The listing quotes up to 522/565 MB/s sequential read/write, and you can grow it to nine bays later with a Synology expansion unit. Synology's software is the real strength: backup, file sharing, collaboration and even CCTV recording from one easy dashboard.
 
-One important point before you buy: the Amazon listing states the DS925+ is only compatible with Synology-branded drives, so check Synology's compatibility list and budget for Synology drives. Put it on a UPS to protect it from power cuts, and pair it with an off-site or cloud copy for a complete backup. See our [small office backup and power protection guide](/guides/small-office-nas-backup-setup/) for the full setup.
+You don't need expensive Synology-branded drives any more. The Amazon listing still says "only compatible with Synology branded drives", but that dates from before Synology's DSM 7.3 update, which lets the DS925+ use third-party NAS drives such as [WD Red Plus](/products/wd-red-plus-6tb-nas-hard-drive/). Just make sure it's running DSM 7.3 or later before you set up the drives. Put it on a UPS to protect it from power cuts, and pair it with an off-site or cloud copy for a complete backup. See our [small office backup and power protection guide](/guides/small-office-nas-backup-setup/) for the full setup.
