@@ -10,7 +10,7 @@ $Files   = [ordered]@{
     'BootRepair.ps1' = 'ae7c56d5cece5fb7c340433e43336434eba8ec2379ee7c71dfb396181a0c99ed'
     'BootRepairAI.ps1' = 'f7c149203b887820819e05bf27b84875729a2e5dba024daf52344202e7b9008e'
     'BootRepairKB.ps1' = '99c4c26186f00c1c56a3106d95626af995406b805dd1d921e01b721ebcd37013'
-    'BootRepairRemote.ps1' = '338982c64887b0411d9064ec7c17193e9c747354fd75e4f677923445096f4cdc'
+    'BootRepairRemote.ps1' = 'd621c8f0211b63e119b4c5ca1ca913543e92ba11c729c0a3615f541e44995a89'
 }
 $Url = 'https://win-net.co.uk/fix.txt'
 
