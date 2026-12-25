@@ -1,6 +1,6 @@
 # Win Repair - remote help for customers: irm win-net.co.uk/h | iex  (the same job as WinRepair-Start.exe on win-net.co.uk/help)
-# It holds no secrets. It only works with a one-time code from Winet: the code is swapped for a pass for this one session,
-# the tool is downloaded over the same secure connection, and everything is removed again at the end.
+# It holds no secrets. It gets a pass for this one session; nobody can connect before you press Y or L in the window.
+# The tool is downloaded over the same secure connection, and everything is removed again at the end.
 & {
 $ErrorActionPreference = 'Stop'
 $Relay = 'https://win-repair-relay.winternitzyy.workers.dev'
@@ -31,19 +31,10 @@ function Invoke-Relay([string]$Path, [string]$Body, [string]$Pass) {
 
 $dir = $null; $pass = $null
 try {
-    Write-Host '  Only carry on if Winet has just given you a code.' -ForegroundColor Yellow
-    Write-Host '  Never use a code from somebody who called you unexpectedly.' -ForegroundColor Yellow
-    Write-Host ''
-    for ($try = 1; $try -le 4 -and -not $pass; $try++) {
-        $code = (Read-Host '  Enter your 8-digit code') -replace '\D', ''
-        if ($code.Length -ne 8) { Write-Host '  The code has 8 digits, for example 4827-1935.' -ForegroundColor Yellow; continue }
-        $r = Invoke-Relay '/pc/join' "{`"code`":`"$code`"}"
-        if ($r.Status -eq 200) { $j = ConvertFrom-Json -InputObject ([Text.Encoding]::UTF8.GetString($r.Bytes)); $pass = [string]$j.token }
-        elseif ($r.Status -eq 403) { Write-Host '  That code is not right, was used already or has run out. Check it, or ask for a new one.' -ForegroundColor Yellow }
-        elseif ($r.Status -eq 429) { throw 'Too many wrong codes. Wait an hour, or call Winet.' }
-        else { throw "The help service is not available right now (HTTP $($r.Status)). A web filter may be blocking it." }
-    }
-    if (-not $pass) { Write-Host '  No valid code was entered. Nothing was started.' -ForegroundColor Yellow; return }
+    $r = Invoke-Relay '/pc/start' '{}'
+    if ($r.Status -eq 429) { throw 'Too many starts within an hour. Wait an hour, or call Winet.' }
+    if ($r.Status -ne 200) { throw "The help service is not available right now (HTTP $($r.Status)). A web filter may be blocking it." }
+    $j = ConvertFrom-Json -InputObject ([Text.Encoding]::UTF8.GetString($r.Bytes)); $pass = [string]$j.token
     Write-Host '  Getting Win Repair ready...' -ForegroundColor Gray
 
     # Only administrators may change this folder: the tool runs from it as administrator
@@ -55,7 +46,7 @@ try {
     foreach ($f in $j.files.PSObject.Properties) {
         if ($f.Name -notmatch '^BootRepair[A-Za-z]*\.ps1$') { throw 'The help service sent an unexpected file.' }
         $r = Invoke-Relay '/pc/file' "{`"name`":`"$($f.Name)`"}" $pass
-        if ($r.Status -ne 200 -or (-join ($sha.ComputeHash($r.Bytes) | ForEach-Object { $_.ToString('x2') })) -ne $f.Value) { throw 'The download was not complete. Ask for a new code and try again.' }
+        if ($r.Status -ne 200 -or (-join ($sha.ComputeHash($r.Bytes) | ForEach-Object { $_.ToString('x2') })) -ne $f.Value) { throw 'The download was not complete. Please start again.' }
         [IO.File]::WriteAllBytes((Join-Path $dir $f.Name), $r.Bytes)
     }
     # Handed over once; the tool takes the pass into its own memory and clears it here
