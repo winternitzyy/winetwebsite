@@ -1,5 +1,5 @@
 # Win Repair - remote help for customers: irm win-net.co.uk/h | iex  (the same job as WinRepair-Start.exe on win-net.co.uk/help)
-# It holds no secrets. It gets a pass for this one session; nobody can connect before you press Y or L in the window.
+# It holds no secrets. It gets a pass for this one session; nobody can connect before you click Allow repairs or Look only in the window.
 # The tool is downloaded over the same secure connection, and everything is removed again at the end.
 & {
 $ErrorActionPreference = 'Stop'
@@ -11,8 +11,15 @@ Write-Host ''
 $id = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not $id.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     Write-Host '  Click Yes when Windows asks for permission. A new window opens.' -ForegroundColor Yellow
-    try { Start-Process "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Verb RunAs -ArgumentList "-NoProfile -ExecutionPolicy Bypass -NoExit -Command `"irm $Url | iex`"" }
-    catch { Write-Host '  Windows did not get permission, so nothing was started.' -ForegroundColor Yellow }
+    try {      # not Start-Process: it hides why Windows refused
+        $si = New-Object Diagnostics.ProcessStartInfo "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe", "-NoProfile -ExecutionPolicy Bypass -NoExit -Command `"irm $Url | iex`""
+        $si.Verb = 'runas'; $si.UseShellExecute = $true; [void][Diagnostics.Process]::Start($si)
+    }
+    catch {
+        $e = $_.Exception; while ($e -and $e -isnot [ComponentModel.Win32Exception]) { $e = $e.InnerException }
+        if ($e -and $e.NativeErrorCode -eq 1223) { Write-Host '  Windows did not get permission, so nothing was started.' -ForegroundColor Yellow }      # No was clicked
+        else { Write-Host "  The security program of this PC stopped it, so nothing was started. Please tell Winet. ($(if ($e) { $e.Message } else { $_.Exception.Message }))" -ForegroundColor Yellow }
+    }
     return
 }
 try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force } catch { }
@@ -30,6 +37,8 @@ function Invoke-Relay([string]$Path, [string]$Body, [string]$Pass) {
 }
 
 $dir = $null; $pass = $null
+# This window was opened by the lines above only for this: it can close by itself afterwards
+$own = [Environment]::CommandLine -like "*-NoExit*$Url*"; $code = 0
 try {
     $r = Invoke-Relay '/pc/start' '{}'
     if ($r.Status -eq 429) { throw 'Too many starts within an hour. Wait an hour, or call Winet.' }
@@ -52,10 +61,12 @@ try {
     # Handed over once; the tool takes the pass into its own memory and clears it here
     $env:WINREPAIR_HELP = '1'; $env:WINREPAIR_HELP_RELAY = $Relay; $env:WINREPAIR_HELP_PASS = $pass; $env:BR_NO_STICK_SWITCH = '1'
     $pass = $null; $r = $null; $j = $null
-    & (Join-Path $dir 'BootRepair.ps1') -Live
+    if ($own) { $env:WINREPAIR_HELP_QUIET = '1' }
+    & (Join-Path $dir 'BootRepair.ps1') -Live; $code = $LASTEXITCODE
 } catch { Write-Host "  $($_.Exception.Message)" -ForegroundColor Red }
 finally {
-    Remove-Item Env:\WINREPAIR_HELP, Env:\WINREPAIR_HELP_RELAY, Env:\WINREPAIR_HELP_PASS, Env:\BR_NO_STICK_SWITCH -ErrorAction SilentlyContinue
+    Remove-Item Env:\WINREPAIR_HELP, Env:\WINREPAIR_HELP_RELAY, Env:\WINREPAIR_HELP_PASS, Env:\BR_NO_STICK_SWITCH, Env:\WINREPAIR_HELP_QUIET -ErrorAction SilentlyContinue
     if ($dir) { Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue }
 }
+if ($own -and $code -eq 77) { [Environment]::Exit(0) }
 }
