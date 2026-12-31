@@ -4,13 +4,13 @@
 # into a temporary folder, checks every file against the fingerprints below, runs it and deletes it again.
 & {
 $ErrorActionPreference = 'Stop'
-$Release = '1.6.21'
+$Release = '1.6.22'
 $Link    = 'https://activiteens-my.sharepoint.com/:f:/g/personal/it_beismalka_com/IgBUSZ6FtuuJTLw-0wVcHYAwAfWb4VTwWT7zimdhzA8a8pI'
 $Files   = [ordered]@{
-    'BootRepair.ps1' = '51a155f360de7d105747b40488e93558fb647dd69ab8b19cadf31797a64d39ca'
+    'BootRepair.ps1' = '588937708f6398e6cde08b32008ae7dbf1a6ae0d118788ea43f0dceab4d4a86b'
     'BootRepairAI.ps1' = 'fcc8047931b8f98446b65a2ee3453f6e0ca1ae7356793c1a6979252be352ee83'
     'BootRepairKB.ps1' = 'a976fbcffd95b81488f04ebf91d5108265a14539ee3d085354b08759111b8e9a'
-    'BootRepairRemote.ps1' = '0c634da28bb49826109ad2297f680c4de897d183c74cf2bd3ee6ceb1923c5594'
+    'BootRepairRemote.ps1' = 'c5597119f2546c7a38a5995b34b853d8f0d2d229069ea3ccd5cf6654aad2e7dd'
 }
 $Url = 'https://win-net.co.uk/fix.txt'
 
